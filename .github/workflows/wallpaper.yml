@@ -1,0 +1,18 @@
+name: Installer wallpaper bergerak
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release -p rf-app
+      - shell: pwsh
+        run: |
+          choco install nsis -y
+          Copy-Item target/release/rustyfiles.exe installer/
+          Invoke-WebRequest https://github.com/gelenmedya/rustyfiles/releases/latest/download/rustyfiles-win-Setup.exe -OutFile installer/rustyfiles-win-Setup.exe
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" installer/installer.nsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rustyfiles-wallpaper-Setup
+          path: installer/rustyfiles-wallpaper-Setup.exe
